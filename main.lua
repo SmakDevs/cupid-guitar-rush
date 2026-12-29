@@ -35,10 +35,10 @@ local previousMusicTime = 0
 local arrows = {}
 -- Lanes
 local lanes = {
-  {key = "a", x = 250, direction = "left", color = {1,0.2,0.2}},
-  {key = "s", x = 350, direction = "down", color = {0.2,1,0.2}},
-  {key = "w", x = 450, direction = "up", color = {0.2,0.5,1}},
-  {key = "d", x = 550, direction = "right", color = {1,0.8,0.2}}
+  {key = "a", x = 250, direction = "left", color = {1,0.2,0.2}, flash = 0},
+  {key = "s", x = 350, direction = "down", color = {0.2,1,0.2}, flash = 0},
+  {key = "w", x = 450, direction = "up", color = {0.2,0.5,1}, flash = 0},
+  {key = "d", x = 550, direction = "right", color = {1,0.8,0.2}, flash = 0}
 }
 
 function love.load() ----------------------------------------
@@ -77,7 +77,12 @@ function love.draw() ----------------------------------------------
   -- Lanes Draw
   for i, lane in ipairs(lanes) do
     love.graphics.setColor(lane.color)
-    love.graphics.rectangle("line",lane.x,0,60,600)
+    if lane.flash > 0 then
+        love.graphics.setColor(lane.color)
+        love.graphics.rectangle("fill",lane.x,460,60,40)
+      end
+      love.graphics.setColor(lane.color)
+      love.graphics.rectangle("line",lane.x,0,60,600)
     love.graphics.printf(
       lane.key:upper(),
       lane.x,
@@ -126,6 +131,12 @@ end
 
 function love.update(dt) ---------------------------------------
   if gameState == "game" then
+    -- Glow Effect Box
+    for i, lane in ipairs(lanes) do
+      if lane.flash > 0 then
+        lane.flash = lane.flash - dt
+      end
+    end
     -- Score Settings
     if not music:isPlaying() then
       gameState = "win"
@@ -226,11 +237,13 @@ function love.keypressed(key) -------------------------------------
       if key == lane.key then
         local distance = math.abs(arrow.y-480)
         if distance <= 15 then
+          lane.flash = 0.15
           hitSounds[arrow.lane]:stop()
           hitSounds[arrow.lane]:play()
           score = score + 100
           feedback = "PERFECT!"
         elseif distance <= 35 then
+          lane.flash = 0.15
           hitSounds[arrow.lane]:stop()
           hitSounds[arrow.lane]:play()
           score = score + 50
