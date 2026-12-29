@@ -1,5 +1,14 @@
 -- Game State
 local gameState = "menu"
+local finalScore = 0
+-- Leaderboard
+local leaderboard = {
+  {name = "DEVELOPER", score = 18500},
+  {name = "MOSTLIME", score = 16200},
+  {name = "TOM", score = 14830},
+  {name = "GHOST", score = 10900},
+  {name = "MRBEAST", score = 8500}
+}
 -- Music
 local music
 local hitSounds = {}
@@ -37,8 +46,7 @@ function love.load() ----------------------------------------
   -- Songs
   music = love.audio.newSource("music/Phonk.mp3", "stream")
   music:setVolume(0.5)
-  music:setLooping(true)
-  music:play()
+  music:setLooping(false)
   -- HitSOund
   hitSounds[1] = love.audio.newSource("sfx/hit.wav", "static")
   hitSounds[2] = love.audio.newSource("sfx/hit.wav", "static")
@@ -93,37 +101,65 @@ function love.draw() ----------------------------------------------
   love.graphics.setColor(1,1,1)
   love.graphics.printf(feedback,200,420,460,"center")
   love.graphics.print("SCORE:" .. score,20,20)
+
+  elseif gameState == "win" then
+    love.graphics.setColor(0,0,0)
+    love.graphics.rectangle("fill",0,0,800,600)
+    love.graphics.setColor(1,1,1)
+    love.graphics.setFont(font)
+    love.graphics.printf("SONG COMPLETE!",0,60,800,"center")
+    love.graphics.setFont(font1)
+    love.graphics.printf("YOUR SCORE: " .. finalScore,0,150,800,"center")
+    love.graphics.printf("LEADERBOARD",0,220,800,"center")
+    for i, player in ipairs(leaderboard) do
+      love.graphics.printf(
+        i .. ". " .. player.name .. "    " ..player.score,
+        100,
+        260 + (i*40),
+        600,
+        "center"
+      )
+    end
+    love.graphics.printf("Press Space to Return",0,520,800,"center")
   end
 end
 
 function love.update(dt) ---------------------------------------
-  -- Arrows and Music Beats
-  local musicTime = music:tell("seconds")
-  if musicTime < previousMusicTime then
-    lastMusicBeat = 0
-  end
-  previousMusicTime = musicTime
-  local currentMusicBeat = math.floor(musicTime / beatInterval)
-  if currentMusicBeat > lastMusicBeat then
-    for i = lastMusicBeat + 1,currentMusicBeat do
-      spawnArrow()
+  if gameState == "game" then
+    -- Score Settings
+    if not music:isPlaying() then
+      gameState = "win"
+      finalScore = score
+      return
     end
-    lastMusicBeat = currentMusicBeat
-  end
-  for i = #arrows,1,-1 do
-    local arrow = arrows[i]
-    arrow.y = arrow.y + arrow.speed * dt
-    if arrow.y > 520 then
-      feedback = "MISS!"
-      feedbackTimer = 0.5
-      table.remove(arrows,i)
+    -- Arrows and Music Beats
+    local musicTime = music:tell("seconds")
+    if musicTime < previousMusicTime then
+      lastMusicBeat = 0
     end
-  end
-  -- FeedBack
-  if feedbackTimer > 0 then
-    feedbackTimer = feedbackTimer - dt
-  else
-    feedback = ""
+    previousMusicTime = musicTime
+    local currentMusicBeat = math.floor(musicTime / beatInterval)
+    if currentMusicBeat > lastMusicBeat then
+      for i = lastMusicBeat + 1,currentMusicBeat do
+        spawnArrow()
+      end
+      lastMusicBeat = currentMusicBeat
+    end
+    for i = #arrows,1,-1 do
+      local arrow = arrows[i]
+      arrow.y = arrow.y + arrow.speed * dt
+      if arrow.y > 520 then
+        feedback = "MISS!"
+        feedbackTimer = 0.5
+        table.remove(arrows,i)
+      end
+    end
+    -- FeedBack
+    if feedbackTimer > 0 then
+      feedbackTimer = feedbackTimer - dt
+    else
+      feedback = ""
+    end
   end
 end
 
@@ -170,31 +206,43 @@ function love.keypressed(key) -------------------------------------
   -- Play
   if key == "space" and gameState == "menu" then
     gameState = "game"
+    music:stop()
+    music:play()
+    previousMusicTime = 0
+    lastMusicBeat = 0
+    currentBeat = 1
+    arrows = {}
+    score = 0
+    return
+  elseif key == "space" and gameState == "win" then
+    gameState = "menu"
+    return
   end
   -- Arrow Keys Feedback
-  for i = #arrows,1,-1 do
-    local arrow = arrows[i]
-    local lane = lanes[arrow.lane]
-    if key == lane.key then
-      local distance = math.abs(arrow.y-480)
-      if distance <= 15 then
-        hitSounds[arrow.lane]:stop()
-        hitSounds[arrow.lane]:play()
-        score = score + 100
-        feedback = "PERFECT!"
-      elseif distance <= 35 then
-        hitSounds[arrow.lane]:stop()
-        hitSounds[arrow.lane]:play()
-        score = score + 50
-        feedback = "GOOD!"
-      else
-        feedback = "TOO EARLY!"
+  if gameState == "game" then
+    for i = #arrows,1,-1 do
+      local arrow = arrows[i]
+      local lane = lanes[arrow.lane]
+      if key == lane.key then
+        local distance = math.abs(arrow.y-480)
+        if distance <= 15 then
+          hitSounds[arrow.lane]:stop()
+          hitSounds[arrow.lane]:play()
+          score = score + 100
+          feedback = "PERFECT!"
+        elseif distance <= 35 then
+          hitSounds[arrow.lane]:stop()
+          hitSounds[arrow.lane]:play()
+          score = score + 50
+          feedback = "GOOD!"
+        else
+          feedback = "TOO EARLY!"
+          break
+        end
+        feedbackTimer = 0.5
+        table.remove(arrows,i)
         break
       end
-      feedbackTimer = 0.5
-      table.remove(arrows,i)
-      break
     end
   end
 end
-
