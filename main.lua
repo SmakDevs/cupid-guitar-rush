@@ -1,11 +1,27 @@
+-- Game State
+local gameState = "menu"
+-- Music
+local music
+local hitSounds = {}
+local miss
 -- Score
 local score = 0
 local feedback = ""
 local feedbackTimer = 0
+-- Beat Chart
+local beatChart = {
+  1,4,3,2,
+  1,3,4,2,
+  2,1,3,4,
+  4,2,1,3
+}
+local currentBeat = 1
 -- Beat System
 local BPM = 80
 local beatInterval = 60/BPM
 local beatTimer = 0
+local lastMusicBeat = 0
+local previousMusicTime = 0
 -- Arrows & Keys
 local arrows = {}
 -- Lanes
@@ -18,12 +34,36 @@ local lanes = {
 
 function love.load() ----------------------------------------
   love.window.setMode(800, 600)
-  -- Spawn Arrow
-  spawnArrow()
+  -- Songs
+  music = love.audio.newSource("music/Phonk.mp3", "stream")
+  music:setVolume(0.5)
+  music:setLooping(true)
+  music:play()
+  -- HitSOund
+  hitSounds[1] = love.audio.newSource("sfx/hit.wav", "static")
+  hitSounds[2] = love.audio.newSource("sfx/hit.wav", "static")
+  hitSounds[3] = love.audio.newSource("sfx/hit.wav", "static")
+  hitSounds[4] = love.audio.newSource("sfx/hit.wav", "static")
+  for i = 1,4 do
+    hitSounds[i]:setVolume(0.5)
+  end
+  font = love.graphics.newFont("PressStart2P-Regular.ttf", 50)
+  font1 = love.graphics.newFont("PressStart2P-Regular.ttf", 12)
 end
 
 function love.draw() ----------------------------------------------
-  -- Score
+   -- Menu
+  if gameState == "menu" then
+    love.graphics.setColor(0,0,0)
+    love.graphics.rectangle("fill",0,0,800,600)
+    love.graphics.setColor(1,1,1)
+    love.graphics.setFont(font)
+    love.graphics.printf("PHONK RUSH",0,180,800,"center")
+    love.graphics.setFont(font1)
+    love.graphics.printf("Press Space to Play",0,300,800,"center")
+  elseif gameState == "game" then
+    -- Score
+  love.graphics.setFont(font1)
   love.graphics.setColor(1,1,1)
   love.graphics.print("SCORE:" .. score,20,20)
   -- Lanes Draw
@@ -53,14 +93,22 @@ function love.draw() ----------------------------------------------
   love.graphics.setColor(1,1,1)
   love.graphics.printf(feedback,200,420,460,"center")
   love.graphics.print("SCORE:" .. score,20,20)
+  end
 end
 
 function love.update(dt) ---------------------------------------
-  -- Arrows
-  beatTimer = beatTimer + dt
-  if beatTimer >= beatInterval then
-    beatTimer = beatTimer - beatInterval
-    spawnArrow()
+  -- Arrows and Music Beats
+  local musicTime = music:tell("seconds")
+  if musicTime < previousMusicTime then
+    lastMusicBeat = 0
+  end
+  previousMusicTime = musicTime
+  local currentMusicBeat = math.floor(musicTime / beatInterval)
+  if currentMusicBeat > lastMusicBeat then
+    for i = lastMusicBeat + 1,currentMusicBeat do
+      spawnArrow()
+    end
+    lastMusicBeat = currentMusicBeat
   end
   for i = #arrows,1,-1 do
     local arrow = arrows[i]
@@ -79,8 +127,12 @@ function love.update(dt) ---------------------------------------
   end
 end
 
-function spawnArrow() --------------------------------------------
-  local lane = love.math.random(1,4)
+function spawnArrow() ----------------------------------------
+  local lane = beatChart[currentBeat]
+  currentBeat = currentBeat + 1
+  if currentBeat > #beatChart then
+    currentBeat = 1
+  end
   table.insert(arrows,{
       x = lanes[lane].x,
       y = -50,
@@ -115,15 +167,24 @@ function drawArrow(x, y, direction, color) -----------------------
 end
 
 function love.keypressed(key) -------------------------------------
+  -- Play
+  if key == "space" and gameState == "menu" then
+    gameState = "game"
+  end
+  -- Arrow Keys Feedback
   for i = #arrows,1,-1 do
     local arrow = arrows[i]
     local lane = lanes[arrow.lane]
     if key == lane.key then
       local distance = math.abs(arrow.y-480)
       if distance <= 15 then
+        hitSounds[arrow.lane]:stop()
+        hitSounds[arrow.lane]:play()
         score = score + 100
         feedback = "PERFECT!"
       elseif distance <= 35 then
+        hitSounds[arrow.lane]:stop()
+        hitSounds[arrow.lane]:play()
         score = score + 50
         feedback = "GOOD!"
       else
@@ -136,3 +197,4 @@ function love.keypressed(key) -------------------------------------
     end
   end
 end
+

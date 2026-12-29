@@ -1,6 +1,8 @@
-# Guitar Rush
+# Phonk Rush
 
-[![Guitar Rush](https://cupid.hackclub.com/api/games/ap7mkfdtjx/thumbnail.png?v=db5ff7e0d8fb)](https://cupid.hackclub.com/play/ap7mkfdtjx)
+[![Phonk Rush](https://cupid.hackclub.com/api/games/ap7mkfdtjx/thumbnail.png?v=db5ff7e0d8fb)](https://cupid.hackclub.com/play/ap7mkfdtjx)
+
+Phonk Phonk Phonk!
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/ap7mkfdtjx)**
 
