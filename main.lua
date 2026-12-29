@@ -1,5 +1,9 @@
+-- Score
+local score = 0
+local feedback = ""
+local feedbackTimer = 0
 -- Beat System
-local BPM = 120
+local BPM = 80
 local beatInterval = 60/BPM
 local beatTimer = 0
 -- Arrows & Keys
@@ -19,6 +23,9 @@ function love.load() ----------------------------------------
 end
 
 function love.draw() ----------------------------------------------
+  -- Score
+  love.graphics.setColor(1,1,1)
+  love.graphics.print("SCORE:" .. score,20,20)
   -- Lanes Draw
   for i, lane in ipairs(lanes) do
     love.graphics.setColor(lane.color)
@@ -42,16 +49,33 @@ function love.draw() ----------------------------------------------
       lanes[arrow.lane].color
     )
   end
+  -- Feedback
+  love.graphics.setColor(1,1,1)
+  love.graphics.printf(feedback,200,420,460,"center")
+  love.graphics.print("SCORE:" .. score,20,20)
 end
 
 function love.update(dt) ---------------------------------------
+  -- Arrows
   beatTimer = beatTimer + dt
   if beatTimer >= beatInterval then
     beatTimer = beatTimer - beatInterval
     spawnArrow()
   end
-  for i, arrow in ipairs(arrows) do
+  for i = #arrows,1,-1 do
+    local arrow = arrows[i]
     arrow.y = arrow.y + arrow.speed * dt
+    if arrow.y > 520 then
+      feedback = "MISS!"
+      feedbackTimer = 0.5
+      table.remove(arrows,i)
+    end
+  end
+  -- FeedBack
+  if feedbackTimer > 0 then
+    feedbackTimer = feedbackTimer - dt
+  else
+    feedback = ""
   end
 end
 
@@ -60,7 +84,7 @@ function spawnArrow() --------------------------------------------
   table.insert(arrows,{
       x = lanes[lane].x,
       y = -50,
-      speed = 250,
+      speed = 150,
       lane = lane
   })
 end
@@ -88,4 +112,27 @@ function drawArrow(x, y, direction, color) -----------------------
     18, 0
   )
   love.graphics.pop()
+end
+
+function love.keypressed(key) -------------------------------------
+  for i = #arrows,1,-1 do
+    local arrow = arrows[i]
+    local lane = lanes[arrow.lane]
+    if key == lane.key then
+      local distance = math.abs(arrow.y-480)
+      if distance <= 15 then
+        score = score + 100
+        feedback = "PERFECT!"
+      elseif distance <= 35 then
+        score = score + 50
+        feedback = "GOOD!"
+      else
+        feedback = "TOO EARLY!"
+        break
+      end
+      feedbackTimer = 0.5
+      table.remove(arrows,i)
+      break
+    end
+  end
 end
