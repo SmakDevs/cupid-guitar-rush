@@ -36,18 +36,12 @@ function love.draw() ----------------------------------------------
   love.graphics.setColor(1,1,1)
   love.graphics.line(200,480,660,480)
   -- Arrows
-  local direction = lanes[arrow.lane].direction
-  love.graphics.setColor(lanes[arrow.lane].color)
-  if direction == "left" then
-    love.graphics.polygon("fill",
-      arrow.x + 10, arrow.y + 20,
-      arrow.x + 30, arrow.y,
-      arrow.x + 30, arrow.y + 40,
-      arrow.x + 50, arrow.y + 40,
-      arrow.x + 50, arrow.y,
-      arrow.x + 30, arrow.y + 20
-    )
-  end
+  drawArrow(
+    arrow.x,
+    arrow.y,
+    lanes[arrow.lane].direction,
+    lanes[arrow.lane].color
+  )
 end
 
 function love.update(dt) ---------------------------------------
@@ -62,6 +56,27 @@ function spawnArrow() --------------------------------------------
   arrow.x = lanes[arrow.lane].x
   arrow.y = -50
 end
-function drawArrow()
-
+function drawArrow(x, y, direction, color)
+  -- Arrow Rotation
+  love.graphics.setColor(color)
+  love.graphics.push()
+  love.graphics.translate(x + 30,y + 20)
+  if direction == "left" then
+    love.graphics.rotate(-math.pi/2)
+  elseif direction == "down" then
+    love.graphics.rotate(math.pi)
+  elseif direction == "right" then
+    love.graphics.rotate(math.pi/2)
+  end
+  -- Arrow HEAD
+  love.graphics.polygon("fill",
+    0, -22,
+    -18, 0,
+    -8, 0,
+    -8, 20,
+    8, 20,
+    8, 0,
+    18, 0
+  )
+  love.graphics.pop()
 end
