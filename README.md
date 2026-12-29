@@ -1,6 +1,6 @@
 # Phonk Rush
 
-[![Phonk Rush](https://cupid.hackclub.com/api/games/ap7mkfdtjx/thumbnail.png?v=db5ff7e0d8fb)](https://cupid.hackclub.com/play/ap7mkfdtjx)
+[![Phonk Rush](https://cupid.hackclub.com/api/games/ap7mkfdtjx/thumbnail.png?v=2dddcc20bcd6)](https://cupid.hackclub.com/play/ap7mkfdtjx)
 
 Phonk Phonk Phonk!
 
