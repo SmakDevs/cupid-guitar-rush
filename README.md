@@ -1,6 +1,6 @@
 # Guitar Rush
 
-[![Guitar Rush](https://cupid.hackclub.com/api/games/ap7mkfdtjx/thumbnail.png?v=c11603367da2)](https://cupid.hackclub.com/play/ap7mkfdtjx)
+[![Guitar Rush](https://cupid.hackclub.com/api/games/ap7mkfdtjx/thumbnail.png?v=a735a67be22e)](https://cupid.hackclub.com/play/ap7mkfdtjx)
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/ap7mkfdtjx)**
 
